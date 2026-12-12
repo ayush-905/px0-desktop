@@ -1,0 +1,46 @@
+PX0 DESKTOP @VERSION@ (packed @DATE@)
+
+px0 Desktop is a native macOS app for px0 (https://px0.ai): px0 in its own windows and tabs instead of a
+browser tab. Unofficial. px0 is by Arpit Bhayani.
+
+It is free and open source (MIT). Code, new releases and issues: https://github.com/ayush-905/px0-desktop
+
+
+WHAT YOU NEED
+
+  - macOS 12 or later. One build covers Apple silicon and Intel.
+  - px0 itself, which the app runs. Install it once in Terminal:
+
+         curl -fsSL https://px0.ai/install.sh | sh
+
+
+INSTALL
+
+  1. Unzip, then in Terminal:
+
+         bash ~/Downloads/"px0 Desktop"/install.sh
+
+     (Change the path if you unzipped somewhere else.) The script is short and says at its top what it does:
+     it copies px0 Desktop.app to /Applications, clears the "downloaded" flag, and opens it.
+
+     Why the flag has to be cleared: px0 Desktop is not notarised by Apple, so macOS refuses to open a
+     downloaded copy. On a company-managed Mac that blocks such apps this won't work.
+
+  2. Choose Open Folder or Open Pull Request on the start page.
+
+
+WHAT IT DOES ON YOUR MAC
+
+  - Each tab runs its own px0 in the background. It stops when the tab closes or the app quits.
+  - px0 gets the PATH from your login shell, so it finds git, gh, language servers and coding agents.
+  - Recent folders and open tabs are kept in the app's preferences (local.px0.desktop).
+  - Help > Show px0 Log opens ~/Library/Logs/px0-desktop.log, the output of every px0 the app ran.
+  - The app itself uses no network. px0 still updates itself the way it always does.
+
+
+REMOVE IT
+
+  Quit px0 Desktop and delete /Applications/px0 Desktop.app. To leave nothing behind:
+
+         defaults delete local.px0.desktop
+         rm -f ~/Library/Logs/px0-desktop.log

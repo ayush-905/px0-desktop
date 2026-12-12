@@ -15,6 +15,10 @@ for arch in arm64 x86_64; do
 done
 lipo -create -output "$APP/Contents/MacOS/px0-desktop" build/px0-desktop-arm64 build/px0-desktop-x86_64
 cp Info.plist "$APP/Contents/Info.plist"
+# The version comes from the VERSION file.
+VERSION="$(tr -d '[:space:]' < VERSION)"
+plutil -replace CFBundleShortVersionString -string "$VERSION" "$APP/Contents/Info.plist"
+plutil -replace CFBundleVersion -string "$VERSION" "$APP/Contents/Info.plist"
 # Extra px0 themes, added to every px0 page (see Sources/ThemeScript.swift).
 cp -R Themes "$APP/Contents/Resources/Themes"
 
@@ -34,7 +38,7 @@ cp build/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 
 # An ad-hoc signature is all a locally built app needs to run.
 codesign --force --sign - "$APP"
-echo "Built $APP"
+echo "Built $APP ($VERSION)"
 
 if [ "${1:-}" = "install" ]; then
   DEST="${INSTALL_DIR:-/Applications}"

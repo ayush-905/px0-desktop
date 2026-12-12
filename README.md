@@ -16,16 +16,45 @@ Unofficial. px0 is by Arpit Bhayani (MIT).
 - **Your shell environment.** px0 gets the PATH from your login shell, so it finds git, gh, language servers and coding agents even when you start the app from the Dock.
 - **Nothing left running.** Each px0 stops when its tab closes or the app quits, even if the app crashes.
 
-## Requirements
+## Install
 
-- macOS 12 or later, and the Xcode Command Line Tools (`xcode-select --install`)
-- px0 on your PATH:
+[**Download the latest release**](https://github.com/ayush-905/px0-desktop/releases/latest). Each release has
+`px0-Desktop-<version>.dmg` and `px0-Desktop-<version>.zip`. One build covers Apple Silicon and Intel Macs, on
+macOS 12 or later.
+
+The app runs px0, so install px0 too:
 
 ```bash
 curl -fsSL https://px0.ai/install.sh | sh
 ```
 
-## Build and install
+px0 Desktop is not notarized by Apple, so macOS refuses to open it the first time. Either route below gets past
+that. On a company-managed Mac that blocks apps that aren't notarized, neither may work.
+
+**With the DMG**
+
+1. Open the DMG and drag px0 Desktop to Applications.
+2. Try to open px0 Desktop once. macOS refuses.
+3. Open System Settings → Privacy & Security and click **Open Anyway**. Or clear the download flag in Terminal:
+
+```bash
+xattr -dr com.apple.quarantine "/Applications/px0 Desktop.app"
+```
+
+**With the zip**
+
+Unzip it and run the install script inside. It copies the app to /Applications, clears the download flag and
+opens it:
+
+```bash
+bash ~/Downloads/"px0 Desktop"/install.sh
+```
+
+To update, install the new release the same way. Your tabs, recent items and px0 settings stay.
+
+## Build from source
+
+Needs the Xcode Command Line Tools (`xcode-select --install`).
 
 ```bash
 ./build.sh
@@ -38,22 +67,18 @@ and copy it to /Applications:
 ./build.sh install
 ```
 
+An app you build yourself isn't flagged by macOS as a download, so it opens without the steps above.
+
+## Making a release
+
+1. Put the new version in `VERSION` and add it to `CHANGELOG.md`.
+2. Run `scripts/package.sh`. It builds the app and writes the DMG and zip to `build/dist`, with their SHA-256.
+3. Commit, tag `v<version>`, push, and attach both files to a GitHub release.
+
 ## Sharing it
 
-The app runs on Apple Silicon and Intel Macs (macOS 12 or later). Everyone
-installs px0 themselves. Themes and px0's font settings are per person, chosen in
-px0's theme picker and settings (⌘,).
-
-- **Simplest:** share this repository. Each person runs `./build.sh install`, which
-  needs the Xcode Command Line Tools. An app you build yourself isn't flagged by
-  macOS as a download.
-- **Sending the built app instead** (zip, Slack): it's signed for local use only,
-  so macOS blocks it the first time it opens. The person allows it in System
-  Settings → Privacy & Security → **Open Anyway**. To avoid that, sign it with an
-  Apple Developer ID and notarize it.
-- **Publishing it publicly:** Cursor Dark's colors come from Cursor's app files.
-  For a public release, consider shipping only Cursor Dark Modern, whose colors
-  come from VS Code (MIT).
+Send people the [latest release](https://github.com/ayush-905/px0-desktop/releases/latest). Everyone installs
+px0 themselves. Themes and px0's font settings are per person, chosen in px0's theme picker and settings (⌘,).
 
 ## Opening things from a terminal
 
@@ -112,7 +137,7 @@ To add another theme, put a CSS file in `Themes/` in the same format as px0's
 
 ## How it works
 
-- Each tab runs `px0 -no-open -no-color -port 0 <folder or PR URL>`, reads the `url:` line px0 prints, and shows that page in a WKWebView.
+- Each tab runs `px0 -no-open -no-color -port 0 <folder or PR URL>`, reads the `url` line px0 prints, and shows that page in a WKWebView.
 - px0 runs under a small `sh` helper that also holds one end of a pipe from the app. When the pipe closes (tab closed, app quit, or app crashed), the helper sends px0 SIGTERM, and px0 shuts down its language servers too.
 - If a recent folder is a clone of a pull request's repository, px0 starts there and checks the PR out as a git worktree instead of cloning it again.
 - When you open a pull request from px0's command palette, it opens in a new tab instead of your browser.
