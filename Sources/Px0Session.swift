@@ -109,7 +109,7 @@ final class Px0Session {
         }
     }
 
-    /// Reads px0's startup lines:
+    /// Reads px0's startup lines (0.1.20 and later print them without the colons):
     ///
     ///     px0 0.1.17
     ///       PR:        #123 Fix the login redirect
@@ -121,7 +121,7 @@ final class Px0Session {
         if lines.count > 200 { lines.removeFirst(lines.count - 200) }
         guard case .starting = state else { return }
         let text = line.trimmingCharacters(in: .whitespaces)
-        if let url = Self.field("url", in: text).flatMap(URL.init(string:)) {
+        if let url = Self.readyURL(in: text) {
             state = .ready(url)
         } else if let pullRequest = Self.field("PR", in: text) {
             title = pullRequest
@@ -152,8 +152,17 @@ final class Px0Session {
         }
     }
 
+    /// The address in px0's "url" line, or nil for any other line.
+    static func readyURL(in line: String) -> URL? {
+        // Without the colon, any "url …" line matches, and URL(string:) accepts
+        // plain words on macOS 14 and later, so insist on an http address.
+        guard let url = field("url", in: line).flatMap(URL.init(string:)),
+              url.scheme == "http" || url.scheme == "https" else { return nil }
+        return url
+    }
+
     /// px0 0.1.19 and earlier print "url:  http://…"; 0.1.20 drops the colon ("url  http://…").
-    private static func field(_ key: String, in line: String) -> String? {
+    static func field(_ key: String, in line: String) -> String? {
         guard line.hasPrefix(key) else { return nil }
         var rest = line.dropFirst(key.count)
         if rest.first == ":" { rest = rest.dropFirst() }
